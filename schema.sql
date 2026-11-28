@@ -45,3 +45,10 @@ ALTER TABLE tb_product
     REFERENCES tb_category(id_category)
     ON DELETE RESTRICT
     ON UPDATE CASCADE;
+
+ALTER TABLE tb_orders
+    ADD CONSTRAINT fk_orders_user_order
+    FOREIGN KEY (user_order)
+    REFERENCES tb_users(id_user)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE;
