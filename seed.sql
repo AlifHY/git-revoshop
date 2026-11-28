@@ -34,3 +34,14 @@ INSERT INTO tb_orders (user_order, total_order, status_order) VALUES
 	('1',	150444,			'pending'),
 	('6',	100100,			'cancelled'),
 	('2',	15999999,		'delivering');
+
+INSERT INTO tb_order_items (order_id, product_id, quantity) VALUES
+	('1', '1', '2'),
+	('2', '2', '3'),
+	('3', '5', '5'),
+	('4', '6', '1'),
+	('5', '8', '1'),
+	('6', '7', '6'),
+	('7', '5', '1'),
+	('8', '4', '1'),
+	('9', '3', '1');
