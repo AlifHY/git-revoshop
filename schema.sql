@@ -12,3 +12,12 @@ CREATE TABLE tb_category
     name_category VARCHAR(100) NOT NULL,
     create_at TIMESTAMPTZ DEFAULT now()
 );
+
+CREATE TABLE tb_product
+(
+    id_product SERIAL PRIMARY KEY,
+	category_product INT NOT NULL,
+    name_product VARCHAR(100) NOT NULL,
+    price_product NUMERIC(15, 2) NOT NULL,
+    create_at TIMESTAMPTZ DEFAULT now()
+);
