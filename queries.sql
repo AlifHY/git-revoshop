@@ -1,0 +1,1 @@
+SELECT * FROM tb_product WHERE price_product > 1000000
