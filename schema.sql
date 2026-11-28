@@ -30,3 +30,11 @@ CREATE TABLE tb_orders
     status_order VARCHAR(50) NOT NULL,
     order_at TIMESTAMPTZ DEFAULT now()
 );
+
+CREATE TABLE tb_order_items
+(
+    id_item SERIAL PRIMARY KEY,
+	order_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL
+);
