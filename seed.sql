@@ -8,3 +8,8 @@ INSERT INTO tb_users (name_user, email_user) VALUES
 	('Joko',	'Joko@micro.com'),
 	('Bowo', 	'bowo@micro.com');
 
+INSERT INTO tb_category (name_category) VALUES
+	('Computer'),
+	('Mobile'),
+	('Accesories'),
+	('Smarthome');
