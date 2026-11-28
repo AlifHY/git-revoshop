@@ -21,3 +21,12 @@ CREATE TABLE tb_product
     price_product NUMERIC(15, 2) NOT NULL,
     create_at TIMESTAMPTZ DEFAULT now()
 );
+
+CREATE TABLE tb_orders
+(
+    id_order SERIAL PRIMARY KEY,
+	user_order INT NOT NULL,
+    total_order NUMERIC(15, 2) NOT NULL,
+    status_order VARCHAR(50) NOT NULL,
+    order_at TIMESTAMPTZ DEFAULT now()
+);
