@@ -1,7 +1,12 @@
 # routes.py (or add to app.py)
 from flask import jsonify, request
 from app import app, db
-from models import Product, Category, Order, Order_items, Users
+from models import Products, Categories, Orders, Order_items, Users
+
+
+@app.route('/')
+def index():
+    return jsonify({"message": "Flask is connected to PostgreSQL!", "status": "ok"})
 
 # GET all users
 @app.route('/users', methods=['GET'])
