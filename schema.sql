@@ -6,11 +6,11 @@ CREATE TABLE users
     created_at TIMESTAMPTZ DEFAULT now()
 );
 
-CREATE TABLE tb_category
+CREATE TABLE categories
 (
-    id_category SERIAL PRIMARY KEY ,
-    name_category VARCHAR(100) NOT NULL,
-    create_at TIMESTAMPTZ DEFAULT now()
+    id SERIAL PRIMARY KEY ,
+    name VARCHAR(100) NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT now()
 );
 
 CREATE TABLE tb_product
