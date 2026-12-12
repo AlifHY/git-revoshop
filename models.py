@@ -77,5 +77,9 @@ class Order_items(db.Model):
     quantity = db.Column(db.Integer, nullable=False)
 
     def to_dict(self):
-        # TODO: Return a dict with all column values
-        pass
+        return {
+            "id": self.id,
+            "order_id": self.order_id,
+            "product_id": self.product_id,
+            "quantity": self.quantity
+        }
