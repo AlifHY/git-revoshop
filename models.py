@@ -32,7 +32,7 @@ class Categories(db.Model):
             "created_at": self.created_at
         }
 
-class Product(db.Model):
+class Products(db.Model):
     __tablename__ = 'products'
     id = db.Column(db.Integer, primary_key=True)
     category_id = db.Column(db.Integer, nullable=False)
@@ -58,6 +58,16 @@ class Orders(db.Model):
     total = db.Column(db.Float, nullable=False)
     status = db.Column(db.String(50), default='pending')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "user_id": self.user_id,
+            "total": self.total,
+            "status": self.status,
+            "created_at": self.created_at
+        }
+    
 
 class Order_items(db.Model):
     __tablename__ = 'order_items'
