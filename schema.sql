@@ -31,9 +31,9 @@ CREATE TABLE orders
     order_at TIMESTAMPTZ DEFAULT now()
 );
 
-CREATE TABLE tb_order_items
+CREATE TABLE order_items
 (
-    id_item SERIAL PRIMARY KEY,
+    id SERIAL PRIMARY KEY,
 	order_id INT NOT NULL,
     product_id INT NOT NULL,
     quantity INT NOT NULL
