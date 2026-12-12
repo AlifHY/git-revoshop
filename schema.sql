@@ -1,9 +1,9 @@
-CREATE TABLE tb_users
+CREATE TABLE users
 (
-    id_user SERIAL PRIMARY KEY,
-    name_user VARCHAR(100) NOT NULL,
-    email_user VARCHAR(200) NOT NULL,
-    create_at TIMESTAMPTZ DEFAULT now()
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(200) NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT now()
 );
 
 CREATE TABLE tb_category
