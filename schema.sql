@@ -13,13 +13,13 @@ CREATE TABLE categories
     created_at TIMESTAMPTZ DEFAULT now()
 );
 
-CREATE TABLE tb_product
-(
-    id_product SERIAL PRIMARY KEY,
-	category_product INT NOT NULL,
-    name_product VARCHAR(100) NOT NULL,
-    price_product NUMERIC(15, 2) NOT NULL,
-    create_at TIMESTAMPTZ DEFAULT now()
+CREATE TABLE products      
+(   
+    id SERIAL PRIMARY KEY,
+	category_id INT NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    price NUMERIC(15, 2) NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT now()
 );
 
 CREATE TABLE tb_orders
