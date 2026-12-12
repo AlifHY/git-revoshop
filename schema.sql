@@ -22,12 +22,12 @@ CREATE TABLE products
     created_at TIMESTAMPTZ DEFAULT now()
 );
 
-CREATE TABLE tb_orders
+CREATE TABLE orders
 (
-    id_order SERIAL PRIMARY KEY,
-	user_order INT NOT NULL,
-    total_order NUMERIC(15, 2) NOT NULL,
-    status_order VARCHAR(50) NOT NULL,
+    id SERIAL PRIMARY KEY,
+	user_id INT NOT NULL,
+    total NUMERIC(15, 2) NOT NULL,
+    status VARCHAR(50) NOT NULL,
     order_at TIMESTAMPTZ DEFAULT now()
 );
 
