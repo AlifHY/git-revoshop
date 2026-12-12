@@ -68,9 +68,9 @@ ALTER TABLE tb_order_items
     ON UPDATE CASCADE;	
 
 ALTER TABLE tb_orders
-	ALTER COLUMN status_order SET DEFAULT 'pending'
+	ALTER COLUMN status_order SET DEFAULT 'pending';
 
 ALTER TABLE tb_orders
-	ALTER COLUMN order_at SET NOT NULL
+	ALTER COLUMN order_at SET NOT NULL;
 
 
