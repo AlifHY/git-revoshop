@@ -40,6 +40,16 @@ class Product(db.Model):
     price = db.Column(db.Float, nullable=False)
     stock = db.Column(db.Integer, default=0)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "category_id": self.category_id,
+            "name": self.name,
+            "price": self.price,
+            "stock": self.stock,
+            "created_at": self.created_at
+        }
     
 class Orders(db.Model):
     __tablename__ = 'orders'
