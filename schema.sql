@@ -68,10 +68,10 @@ ALTER TABLE order_items
     ON DELETE RESTRICT
     ON UPDATE CASCADE;	
 
-ALTER TABLE tb_orders
-	ALTER COLUMN status_order SET DEFAULT 'pending';
+ALTER TABLE orders
+	ALTER COLUMN status SET DEFAULT 'pending';
 
-ALTER TABLE tb_orders
-	ALTER COLUMN order_at SET NOT NULL;
+ALTER TABLE orders
+	ALTER COLUMN created_at SET NOT NULL;
 
 
