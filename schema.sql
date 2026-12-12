@@ -19,6 +19,7 @@ CREATE TABLE products
 	category_id INT NOT NULL,
     name VARCHAR(100) NOT NULL,
     price NUMERIC(15, 2) NOT NULL,
+    stock INT NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT now()
 );
 
