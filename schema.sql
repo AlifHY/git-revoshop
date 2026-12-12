@@ -39,10 +39,10 @@ CREATE TABLE order_items
     quantity INT NOT NULL
 );
 
-ALTER TABLE tb_product
-    ADD CONSTRAINT fk_product_category_product
-    FOREIGN KEY (category_product)
-    REFERENCES tb_category(id_category)
+ALTER TABLE products    
+    ADD CONSTRAINT fk_product_category
+    FOREIGN KEY (category_id)
+    REFERENCES categories(id)
     ON DELETE RESTRICT
     ON UPDATE CASCADE;
 
