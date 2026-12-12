@@ -40,11 +40,11 @@ git clone https://github.com/AlifHY/git-revoshop.git
 1. Open **pgAdmin 4**.
 2. Connect to your local PostgreSQL server.
 3. Create a new database.
-4. Set the database name to `db_revoshop`.
+4. Set the database name to `revoshop_db`.
 
 ### 3. Create the Database Tables
 
-1. Select the `db_revoshop` database.
+1. Select the `revoshop_db` database.
 2. Open **Query Tool**.
 3. Open the `schema.sql` file.
 4. Copy its contents into Query Tool and execute the SQL script.
