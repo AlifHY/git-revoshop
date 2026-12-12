@@ -29,7 +29,7 @@ CREATE TABLE orders
 	user_id INT NOT NULL,
     total NUMERIC(15, 2) NOT NULL,
     status VARCHAR(50) NOT NULL,
-    order_at TIMESTAMPTZ DEFAULT now()
+    created_at TIMESTAMPTZ DEFAULT now()
 );
 
 CREATE TABLE order_items
