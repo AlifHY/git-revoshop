@@ -1,28 +1,28 @@
-SELECT * FROM tb_product WHERE price_product > 1000000
+SELECT * FROM products WHERE price > 1000000;
 
-SELECT * FROM tb_users 
-WHERE email_user ILIKE '%@meta.com'
-ORDER BY name_user ASC
-LIMIT 2
+SELECT * FROM users 
+WHERE email ILIKE '%@meta.com'
+ORDER BY name ASC
+LIMIT 2;
 
-SELECT u.name_user, o.id_order, o.total_order, p.name_product, p.price_product, i.quantity, o.status_order
-FROM tb_order_items i
-JOIN tb_orders o
-ON i.order_id = o.id_order
-JOIN tb_product p
-ON i.product_id = p.id_product
-JOIN tb_users u
-ON o.user_order = u.id_user
-ORDER BY o.total_order ASC
+SELECT u.name, o.id, o.total, p.name, p.price, i.quantity,
+FROM order_items i
+JOIN orders o
+ON i.order_id = o.id
+JOIN products p
+ON i.product_id = p.id
+JOIN users u
+ON o.user_id = u.id
+ORDER BY o.total ASC;
 
-SELECT u.name_user, o.id_order, o.total_order, p.name_product, p.price_product, i.quantity, o.status_order
-FROM tb_order_items i
-JOIN tb_orders o
-ON i.order_id = o.id_order
-JOIN tb_product p
-ON i.product_id = p.id_product
-JOIN tb_users u
-ON o.user_order = u.id_user
+SELECT u.name, o.id, o.total, p.name, p.price, i.quantity, o.status
+FROM order_items i
+JOIN orders o
+ON i.order_id = o.id
+JOIN products p
+ON i.product_id = p.id
+JOIN users u
+ON o.user_id = u.id
 WHERE o.status_order = 'done'
 ORDER BY o.total_order DESC
-LIMIT 5
+LIMIT 5;
