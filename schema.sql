@@ -46,10 +46,10 @@ ALTER TABLE products
     ON DELETE RESTRICT
     ON UPDATE CASCADE;
 
-ALTER TABLE tb_orders
-    ADD CONSTRAINT fk_orders_user_order
-    FOREIGN KEY (user_order)
-    REFERENCES tb_users(id_user)
+ALTER TABLE orders
+    ADD CONSTRAINT fk_orders_user
+    FOREIGN KEY (user_id)
+    REFERENCES users(id)
     ON DELETE RESTRICT
     ON UPDATE CASCADE;
 
