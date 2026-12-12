@@ -24,3 +24,25 @@ def create_user():
     db.session.commit()
     return jsonify(new_user.to_dict()), 201
 
+# GET one user by ID
+@app.route('/users/<int:user_id>', methods=['GET'])
+def get_user(user_id):
+    # TODO: Fetch user by ID; return 404 if not found
+    user = Users.query.get(user_id)
+    if not user:
+        return jsonify({"error": "User not found"}), 404
+    return jsonify(user.to_dict()), 200
+
+# PUT — update a user
+@app.route('/users/<int:user_id>', methods=['PUT'])
+def update_user(user_id):
+    data = request.get_json()
+    # TODO: Fetch user, update fields from data, commit, return updated user
+    pass
+
+# DELETE — remove a user
+@app.route('/users/<int:user_id>', methods=['DELETE'])
+def delete_user(user_id):
+    # TODO: Fetch user  , delete from session, commit, return confirmation
+    pass
+
