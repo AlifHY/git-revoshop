@@ -4,10 +4,6 @@ from app import app, db
 from models import Products, Categories, Orders, Order_items, Users
 
 
-@app.route('/')
-def index():
-    return jsonify({"message": "Flask is connected to PostgreSQL!", "status": "ok"})
-
 # GET all users
 @app.route('/users', methods=['GET'])
 def get_users():
@@ -33,17 +29,23 @@ def create_user():
 @app.route('/users/<int:user_id>', methods=['GET'])
 def get_user(user_id):
     # TODO: Fetch user by ID; return 404 if not found
-    user = Users.query.get(user_id)
-    if not user:
+    data = Users.query.get(user_id)
+    if not data:
         return jsonify({"error": "User not found"}), 404
-    return jsonify(user.to_dict()), 200
+    return jsonify(data.to_dict()), 200
 
 # PUT — update a user
 @app.route('/users/<int:user_id>', methods=['PUT'])
 def update_user(user_id):
     data = request.get_json()
     # TODO: Fetch user, update fields from data, commit, return updated user
-    pass
+    data = Users.query.get(user_id)
+    if not data:
+        return jsonify({"error": "User not found"}), 404
+    data.username = data.get('username', data.username)
+    data.email = data.get('email', data.email)  
+    db.session.commit()
+    return jsonify(data.to_dict()), 200
 
 # DELETE — remove a user
 @app.route('/users/<int:user_id>', methods=['DELETE'])
