@@ -128,3 +128,19 @@ def get_category(category_id):
     if not category:
         return jsonify({"error": "Category not found"}), 404
     return jsonify(category.to_dict()), 200
+
+@app.route('/categories/<int:category_id>', methods=['DELETE'])
+def delete_category(category_id):
+    category = Categories.query.get(category_id)
+    if not category:
+        return jsonify({"error": "Category not found"}), 404
+    
+    db.session.delete(category)
+    db.session.commit()
+    
+    return jsonify({
+        "message": "Category deleted successfully",
+        "category": category.to_dict()
+    }), 200
+    
+
