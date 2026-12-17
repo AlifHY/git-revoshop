@@ -57,3 +57,24 @@ def delete_user(user_id):
     db.session.delete(data)
     db.session.commit()
     return jsonify({"message": "User deleted successfully"}), 200
+
+@app.route('/products', methods=['GET'])
+def get_products():
+    products = Products.query.all()
+    return jsonify([product.to_dict() for product in products]), 200
+
+@app.route('/products', methods=['POST'])
+def create_product():
+    data = request.get_json()
+    new_product = Products(
+        category_id=data.get('category_id', None),
+        name=data.get('name'),
+        price=data.get('price'),
+        stock=data.get('stock', 0)
+    )
+    db.session.add(new_product)
+    db.session.commit()
+    return jsonify({
+        "message": "Product is added successfully",
+        "product": new_product.to_dict()
+    }), 201
