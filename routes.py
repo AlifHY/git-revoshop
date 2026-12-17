@@ -51,5 +51,9 @@ def update_user(user_id):
 @app.route('/users/<int:user_id>', methods=['DELETE'])
 def delete_user(user_id):
     # TODO: Fetch user  , delete from session, commit, return confirmation
-    pass
-
+    data = Users.query.get(user_id)
+    if not data:
+        return jsonify({"error": "User not found"}), 404
+    db.session.delete(data)
+    db.session.commit()
+    return jsonify({"message": "User deleted successfully"}), 200
