@@ -61,6 +61,8 @@ def delete_user(user_id):
 @app.route('/products', methods=['GET'])
 def get_products():
     products = Products.query.all()
+    if not products:
+        return jsonify({"error": "No products found"}), 404
     return jsonify([product.to_dict() for product in products]), 200
 
 @app.route('/products', methods=['POST'])
@@ -99,3 +101,30 @@ def delete_product(product_id):
         "message": "Product deleted successfully",
         "product": product.to_dict()
     }), 200
+
+@app.route('/categories', methods=['GET'])
+def get_categories():
+    categories = Categories.query.all()
+    if not categories:
+        return jsonify({"error": "No categories found"}), 404
+    return jsonify([category.to_dict() for category in categories]), 200
+
+@app.route('/categories', methods=['POST'])
+def create_category() :
+    data = request.get_json()
+    new_category = Categories(
+        name=data.get('name')   
+    )
+    db.session.add(new_category)
+    db.session.commit()
+    return jsonify({
+        "message": "Category created successfully",
+        "category": new_category.to_dict()
+    }), 201
+
+@app.route('/categories/<int:category_id>', methods=['GET'])
+def get_category(category_id):
+    category = Categories.query.get(category_id)
+    if not category:
+        return jsonify({"error": "Category not found"}), 404
+    return jsonify(category.to_dict()), 200
