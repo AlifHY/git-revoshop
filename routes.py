@@ -78,3 +78,24 @@ def create_product():
         "message": "Product is added successfully",
         "product": new_product.to_dict()
     }), 201
+    
+@app.route('/products/<int:product_id>', methods=['GET'])
+def get_product(product_id):
+    data = Products.query.get(product_id)
+    if not data:
+        return jsonify({"error": "Product not found"}), 404
+    return jsonify(data.to_dict()), 200
+
+@app.route('/products/<int:product_id>', methods=['DELETE'])
+def delete_product(product_id):
+    product = Products.query.get(product_id)
+    if not product:
+        return jsonify({"error": "Product not found"}), 404
+    
+    db.session.delete(product)
+    db.session.commit()
+    
+    return jsonify({
+        "message": "Product deleted successfully",
+        "product": product.to_dict()
+    }), 200
