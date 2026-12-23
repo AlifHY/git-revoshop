@@ -1,5 +1,8 @@
 # routes.py (or add to app.py)
+from dataclasses import field
+
 from flask import jsonify, request
+from psycopg2 import IntegrityError
 from app import app, db
 from models import Products, Categories, Orders, Order_items, Users
 
@@ -12,18 +15,37 @@ def get_users():
     return jsonify([user.to_dict() for user in users]), 200
 
 # POST — create a new user
-@app.route('/users', methods=['POST'])
-def create_user():
+@app.route('/users/register', methods=['POST'])
+def register_user():
     data = request.get_json()
-    # TODO: Create a User instance from 'data', add to session, commit, return 201
+    
+    # Validate required fields
+    required_fields = ['username', 'email', 'password_hash']
+    missing_fields = [field for field in required_fields if field not in data]
+    if missing_fields:
+        return jsonify({"error": f"Missing required field: {field}"}), 400
+    
+    # password hash is sent from client    
     new_user = Users(
         username=data.get('username'),
         email=data.get('email'),
         password_hash=data.get('password_hash')
     )
     db.session.add(new_user)
-    db.session.commit()
-    return jsonify(new_user.to_dict()), 201
+    
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({"error": "Username or email already exists"}), 409
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "could not register user"}), 500
+    
+    return jsonify({
+        "message": "User registered successfully",
+        "user": new_user.to_dict()
+    }), 201
 
 # GET one user by ID
 @app.route('/users/<int:user_id>', methods=['GET'])
@@ -57,6 +79,7 @@ def delete_user(user_id):
     db.session.delete(data)
     db.session.commit()
     return jsonify({"message": "User deleted successfully"}), 200
+
 
 @app.route('/products', methods=['GET'])
 def get_products():
