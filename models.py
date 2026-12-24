@@ -55,6 +55,14 @@ class Products(db.Model):
             "created_at": self.created_at
         }
     
+# Define the association table using db.Table()
+# It needs: order_id (FK → orders.id, PK) and product_id (FK → products.id, PK)
+order_products = db.Table(
+    'order_products',
+    db.Column('order_id', db.Integer, db.ForeignKey('orders.id'), primary_key=True),
+    db.Column('product_id', db.Integer, db.ForeignKey('products.id'), primary_key=True)
+)
+
 class Orders(db.Model):
     __tablename__ = 'orders'
     id = db.Column(db.Integer, primary_key=True)
