@@ -17,7 +17,8 @@ class Users(db.Model):
             "id": self.id,
             "username": self.username,
             "email": self.email,
-            "created_at": self.created_at
+            "created_at": self.created_at,
+            "role": self.role,
         }
     
 class Categories(db.Model):
