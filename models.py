@@ -9,6 +9,7 @@ class Users(db.Model):
     email = db.Column(db.String(200), nullable=False, unique=True)
     password_hash = db.Column(db.String(255), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    role = db.Column(db.String(50), nullable=False, server_default="user")
     
     def to_dict(self):
         # TODO: Return a dict with all column values
@@ -83,3 +84,4 @@ class Order_items(db.Model):
             "product_id": self.product_id,
             "quantity": self.quantity
         }
+        
