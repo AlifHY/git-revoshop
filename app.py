@@ -17,7 +17,3 @@ migrate = Migrate(app, db)
 
 from models import Users, Categories, Products, Orders, Order_items
 import routes  
-
-with app.app_context():
-    # Create all tables in the database (if they don't exist)
-    db.create_all()
