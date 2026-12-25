@@ -20,9 +20,7 @@ class User(db.Model):
             "id": self.id,
             "username": self.username,
             "email": self.email,
-            "created_at": self.created_at,
-            "role": self.role,
-            "password":self.password_hash,
+            "created_at": self.created_at
         }
     
     def set_password(self, raw_password):
