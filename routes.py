@@ -3,6 +3,7 @@ from dataclasses import field
 
 from flask import jsonify, request
 from psycopg2 import IntegrityError
+from werkzeug.security import check_password_hash, generate_password_hash
 from app import app, db
 from models import Product, Category, Order, Order_item, User
 
@@ -20,7 +21,7 @@ def register_user():
     data = request.get_json()
     
     # Validate required fields
-    required_fields = ['username', 'email', 'password_hash']
+    required_fields = ['username', 'email', 'password']
     missing_fields = [field for field in required_fields if field not in data]
     if missing_fields:
         return jsonify({"error": f"Missing required field: {field}"}), 400
@@ -29,7 +30,7 @@ def register_user():
     new_user = User(
         username=data.get('username'),
         email=data.get('email'),
-        password_hash=data.get('password_hash')
+        password_hash=generate_password_hash(data['password'])
     )
     db.session.add(new_user)
     
@@ -79,6 +80,25 @@ def delete_user(user_id):
     db.session.delete(data)
     db.session.commit()
     return jsonify({"message": "User deleted successfully"}), 200
+
+@app.route('/auth/login', methods=['POST'])
+def login():
+    data = request.get_json()
+
+    email    = data.get('email')    if data else None
+    password = data.get('password') if data else None
+    if not email or not password:
+        return jsonify({"error": "email and password are required"}), 400
+
+    user = User.query.filter_by(email=email).first()
+
+    if user is None or not check_password_hash(user.password_hash, password):
+        return jsonify({"error": "Invalid email or password"}), 401
+
+    return jsonify({
+        "message" : "Successfully login",
+        "info":user.to_dict()
+    }), 200
 
 # PRODUCTS ROUTES ------------------------------------------
 # GET /products
