@@ -1,8 +1,8 @@
 # models.py
 from datetime import datetime
-from utils import db  # import the db instance from app.py
+from utils import db  # import the db instance from utils.py
 
-class Users(db.Model):
+class User(db.Model):
     __tablename__ = 'users'
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(100), nullable=False, unique=True)
@@ -21,13 +21,13 @@ class Users(db.Model):
             "role": self.role,
         }
     
-class Categories(db.Model):
+class Category(db.Model):
     __tablename__ = 'categories'
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
-    products = db.relationship('Products', backref='category', lazy=True)
+    products = db.relationship('Product', backref='category', lazy=True)
     
     def to_dict(self):
         return {
@@ -36,7 +36,7 @@ class Categories(db.Model):
             "created_at": self.created_at
         }
 
-class Products(db.Model):
+class Product(db.Model):
     __tablename__ = 'products'
     id = db.Column(db.Integer, primary_key=True)
     category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=True)
@@ -63,7 +63,7 @@ order_products = db.Table(
     db.Column('product_id', db.Integer, db.ForeignKey('products.id'), primary_key=True)
 )
 
-class Orders(db.Model):
+class Order(db.Model):
     __tablename__ = 'orders'
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
@@ -71,7 +71,7 @@ class Orders(db.Model):
     status = db.Column(db.String(50), default='pending')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
-    products = db.relationship('Products', secondary=order_products, backref='orders')
+    products = db.relationship('Product', secondary=order_products, backref='orders')
        
     def to_dict(self):
         return {
@@ -83,7 +83,7 @@ class Orders(db.Model):
         }
     
 
-class Order_items(db.Model):
+class Order_item(db.Model):
     __tablename__ = 'order_items'
     id = db.Column(db.Integer, primary_key=True)
     order_id = db.Column(db.Integer, nullable=False)
