@@ -1,18 +1,17 @@
 from flask import Flask, jsonify
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
+from utils import db
 
 app = Flask(__name__)
-
-# TODO 1: Set SQLALCHEMY_DATABASE_URI to connect to your local PostgreSQL 'store_db'
+# Set SQLALCHEMY_DATABASE_URI to connect to your local PostgreSQL 'store_db'
 # Format: postgresql://username:password@host/database_name
 app.config['SQLALCHEMY_DATABASE_URI'] = 'postgresql+psycopg2://postgres:admin@localhost/revoshop_db'
 
-# TODO 2: Set SQLALCHEMY_TRACK_MODIFICATIONS to False
+# Set SQLALCHEMY_TRACK_MODIFICATIONS to False
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = 'False'
 
-# TODO 3: Initialize SQLAlchemy with the app
-db = SQLAlchemy(app)
+db.init_app(app)
 migrate = Migrate(app, db)
 
 from models import Users, Categories, Products, Orders, Order_items
