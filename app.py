@@ -2,7 +2,7 @@ from flask import Flask, jsonify
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from utils import db
-from models import Users, Categories, Products, Orders, Order_items
+from models import User, Category, Product, Order, Order_item
 
 app = Flask(__name__)
 # Set SQLALCHEMY_DATABASE_URI to connect to your local PostgreSQL 'store_db'

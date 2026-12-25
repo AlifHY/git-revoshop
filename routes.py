@@ -4,14 +4,14 @@ from dataclasses import field
 from flask import jsonify, request
 from psycopg2 import IntegrityError
 from app import app, db
-from models import Products, Categories, Orders, Order_items, Users
+from models import Product, Category, Order, Order_item, User
 
-
+# USERS ROUTES ------------------------------------------
 # GET all users
 @app.route('/users', methods=['GET'])
 def get_users():
     # TODO: Query all users, return as JSON list
-    users = Users.query.all()
+    users = User.query.all()
     return jsonify([user.to_dict() for user in users]), 200
 
 # POST — create a new user
@@ -26,7 +26,7 @@ def register_user():
         return jsonify({"error": f"Missing required field: {field}"}), 400
     
     # password hash is sent from client    
-    new_user = Users(
+    new_user = User(
         username=data.get('username'),
         email=data.get('email'),
         password_hash=data.get('password_hash')
@@ -51,7 +51,7 @@ def register_user():
 @app.route('/users/<int:user_id>', methods=['GET'])
 def get_user(user_id):
     # TODO: Fetch user by ID; return 404 if not found
-    data = Users.query.get(user_id)
+    data = User.query.get(user_id)
     if not data:
         return jsonify({"error": "User not found"}), 404
     return jsonify(data.to_dict()), 200
@@ -61,7 +61,7 @@ def get_user(user_id):
 def update_user(user_id):
     data = request.get_json()
     # TODO: Fetch user, update fields from data, commit, return updated user
-    data = Users.query.get(user_id)
+    data = User.query.get(user_id)
     if not data:
         return jsonify({"error": "User not found"}), 404
     data.username = data.get('username', data.username)
@@ -73,17 +73,17 @@ def update_user(user_id):
 @app.route('/users/<int:user_id>', methods=['DELETE'])
 def delete_user(user_id):
     # TODO: Fetch user  , delete from session, commit, return confirmation
-    data = Users.query.get(user_id)
+    data = User.query.get(user_id)
     if not data:
         return jsonify({"error": "User not found"}), 404
     db.session.delete(data)
     db.session.commit()
     return jsonify({"message": "User deleted successfully"}), 200
 
-
+# PRODUCTS ROUTES ------------------------------------------
 @app.route('/products', methods=['GET'])
 def get_products():
-    products = Products.query.all()
+    products = Product.query.all()
     if not products:
         return jsonify({"error": "No products found"}), 404
     return jsonify([product.to_dict() for product in products]), 200
@@ -91,7 +91,7 @@ def get_products():
 @app.route('/products', methods=['POST'])
 def create_product():
     data = request.get_json()
-    new_product = Products(
+    new_product = Product(
         category_id=data.get('category_id', None),
         name=data.get('name'),
         price=data.get('price'),
@@ -106,14 +106,14 @@ def create_product():
     
 @app.route('/products/<int:product_id>', methods=['GET'])
 def get_product(product_id):
-    data = Products.query.get(product_id)
+    data = Product.query.get(product_id)
     if not data:
         return jsonify({"error": "Product not found"}), 404
     return jsonify(data.to_dict()), 200
 
 @app.route('/products/<int:product_id>', methods=['DELETE'])
 def delete_product(product_id):
-    product = Products.query.get(product_id)
+    product = Product.query.get(product_id)
     if not product:
         return jsonify({"error": "Product not found"}), 404
     
@@ -125,9 +125,10 @@ def delete_product(product_id):
         "product": product.to_dict()
     }), 200
 
+# CATEGORIES ROUTES ------------------------------------------
 @app.route('/categories', methods=['GET'])
 def get_categories():
-    categories = Categories.query.all()
+    categories = Category.query.all()
     if not categories:
         return jsonify({"error": "No categories found"}), 404
     return jsonify([category.to_dict() for category in categories]), 200
@@ -135,7 +136,7 @@ def get_categories():
 @app.route('/categories', methods=['POST'])
 def create_category() :
     data = request.get_json()
-    new_category = Categories(
+    new_category = Category(
         name=data.get('name')   
     )
     db.session.add(new_category)
@@ -147,14 +148,14 @@ def create_category() :
 
 @app.route('/categories/<int:category_id>', methods=['GET'])
 def get_category(category_id):
-    category = Categories.query.get(category_id)
+    category = Category.query.get(category_id)
     if not category:
         return jsonify({"error": "Category not found"}), 404
     return jsonify(category.to_dict()), 200
 
 @app.route('/categories/<int:category_id>', methods=['DELETE'])
 def delete_category(category_id):
-    category = Categories.query.get(category_id)
+    category = Category.query.get(category_id)
     if not category:
         return jsonify({"error": "Category not found"}), 404
     
