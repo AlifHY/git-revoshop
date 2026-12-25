@@ -1,6 +1,6 @@
 # models.py
 from datetime import datetime
-from app import db  # import the db instance from app.py
+from utils import db  # import the db instance from app.py
 
 class Users(db.Model):
     __tablename__ = 'users'
@@ -48,7 +48,7 @@ class Products(db.Model):
     def to_dict(self):
         return {
             "id": self.id,
-            "category_id": self.category_id,
+            "category": self.category.name if self.category else None,
             "name": self.name,
             "price": self.price,
             "stock": self.stock,
