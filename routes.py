@@ -7,14 +7,14 @@ from app import app, db
 from models import Product, Category, Order, Order_item, User
 
 # USERS ROUTES ------------------------------------------
-# GET all users
+# GET /users
 @app.route('/users', methods=['GET'])
 def get_users():
     # TODO: Query all users, return as JSON list
     users = User.query.all()
     return jsonify([user.to_dict() for user in users]), 200
 
-# POST — create a new user
+# POST /users/register
 @app.route('/users/register', methods=['POST'])
 def register_user():
     data = request.get_json()
@@ -47,7 +47,7 @@ def register_user():
         "user": new_user.to_dict()
     }), 201
 
-# GET one user by ID
+# GET /users/id
 @app.route('/users/<int:user_id>', methods=['GET'])
 def get_user(user_id):
     # TODO: Fetch user by ID; return 404 if not found
@@ -56,7 +56,7 @@ def get_user(user_id):
         return jsonify({"error": "User not found"}), 404
     return jsonify(data.to_dict()), 200
 
-# PUT — update a user
+# PUT /users/id
 @app.route('/users/<int:user_id>', methods=['PUT'])
 def update_user(user_id):
     data = request.get_json()
@@ -69,7 +69,7 @@ def update_user(user_id):
     db.session.commit()
     return jsonify(data.to_dict()), 200
 
-# DELETE — remove a user
+# DELETE /users/id
 @app.route('/users/<int:user_id>', methods=['DELETE'])
 def delete_user(user_id):
     # TODO: Fetch user  , delete from session, commit, return confirmation
@@ -81,6 +81,7 @@ def delete_user(user_id):
     return jsonify({"message": "User deleted successfully"}), 200
 
 # PRODUCTS ROUTES ------------------------------------------
+# GET /products
 @app.route('/products', methods=['GET'])
 def get_products():
     products = Product.query.all()
@@ -88,6 +89,7 @@ def get_products():
         return jsonify({"error": "No products found"}), 404
     return jsonify([product.to_dict() for product in products]), 200
 
+# POST /products
 @app.route('/products', methods=['POST'])
 def create_product():
     data = request.get_json()
@@ -103,7 +105,8 @@ def create_product():
         "message": "Product is added successfully",
         "product": new_product.to_dict()
     }), 201
-    
+
+# GET /products/id
 @app.route('/products/<int:product_id>', methods=['GET'])
 def get_product(product_id):
     data = Product.query.get(product_id)
@@ -111,6 +114,7 @@ def get_product(product_id):
         return jsonify({"error": "Product not found"}), 404
     return jsonify(data.to_dict()), 200
 
+# DELETE /products/id
 @app.route('/products/<int:product_id>', methods=['DELETE'])
 def delete_product(product_id):
     product = Product.query.get(product_id)
@@ -126,6 +130,7 @@ def delete_product(product_id):
     }), 200
 
 # CATEGORIES ROUTES ------------------------------------------
+# GET /categories
 @app.route('/categories', methods=['GET'])
 def get_categories():
     categories = Category.query.all()
@@ -133,6 +138,7 @@ def get_categories():
         return jsonify({"error": "No categories found"}), 404
     return jsonify([category.to_dict() for category in categories]), 200
 
+# POST /categories
 @app.route('/categories', methods=['POST'])
 def create_category() :
     data = request.get_json()
@@ -146,6 +152,7 @@ def create_category() :
         "category": new_category.to_dict()
     }), 201
 
+# GET /categories/id
 @app.route('/categories/<int:category_id>', methods=['GET'])
 def get_category(category_id):
     category = Category.query.get(category_id)
@@ -153,6 +160,7 @@ def get_category(category_id):
         return jsonify({"error": "Category not found"}), 404
     return jsonify(category.to_dict()), 200
 
+# DELETE /categories/id
 @app.route('/categories/<int:category_id>', methods=['DELETE'])
 def delete_category(category_id):
     category = Category.query.get(category_id)
@@ -168,6 +176,7 @@ def delete_category(category_id):
     }), 200
     
 # ORDER ROUTES ------------------------------------------
+# GET /orders
 @app.route('/orders', methods=['GET'])
 def get_orders():
     orders = Order.query.all()
@@ -175,6 +184,7 @@ def get_orders():
         return jsonify ({"error":"no orders found" }), 404
     return jsonify([order.to_dict() for order in orders]), 200 
 
+# GET /orders/id
 @app.route('/orders/<int:order_id>', methods = ['GET'])
 def get_order(order_id):
     order = Order.query.get(order_id)
@@ -182,6 +192,7 @@ def get_order(order_id):
         return jsonify({"error":"order not found"}), 404
     return jsonify([order.to_dict()]), 200
 
+# POST /orders
 @app.route('/orders', methods = ['POST'])
 def create_order() :
     data = request.get_json()
@@ -201,6 +212,21 @@ def create_order() :
         "message":"Order is added successfully",
         "order": new_order.to_dict()
     }), 201
+    
+# DELETE /orders
+@app.route('/orders/<int:order_id>', methods=['DELETE'])
+def delete_order(order_id):
+    order = Order.query.get(order_id)
+    if not order:
+        return jsonify({"error": "order not found"}), 404
+    
+    db.session.delete(order)
+    db.session.commit()
+    
+    return jsonify({
+        "message": "order deleted successfully",
+        "category": order.to_dict()
+    }), 200
     
     
 
