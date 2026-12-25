@@ -1,6 +1,7 @@
 # models.py
 from datetime import datetime
 from utils import db  # import the db instance from utils.py
+from werkzeug.security import generate_password_hash, check_password_hash
 
 class User(db.Model):
     __tablename__ = 'users'
@@ -11,6 +12,8 @@ class User(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     role = db.Column(db.String(50), nullable=False, server_default="user")
     
+    orders = db.relationship('Order', back_populates='user')
+    
     def to_dict(self):
         # TODO: Return a dict with all column values
         return {
@@ -19,7 +22,14 @@ class User(db.Model):
             "email": self.email,
             "created_at": self.created_at,
             "role": self.role,
+            "password":self.password_hash,
         }
+    
+    def set_password(self, raw_password):
+        self.password_hash = generate_password_hash(raw_password)
+
+    def check_password(self, raw_password):
+        return check_password_hash(self.password_hash, raw_password)
     
 class Category(db.Model):
     __tablename__ = 'categories'
@@ -71,6 +81,7 @@ class Order(db.Model):
     status = db.Column(db.String(50), default='pending')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
+    user = db.relationship('User', back_populates='orders')
     products = db.relationship('Product', secondary=order_products, backref='orders')
        
     def to_dict(self):
