@@ -114,6 +114,48 @@ def get_product(product_id):
         return jsonify({"error": "Product not found"}), 404
     return jsonify(data.to_dict()), 200
 
+# PUT /products/id
+@app.route('/products/<int:product_id>', methods = ['PUT'])
+def update_product(product_id) :
+    product = Product.query.get(product_id)
+    if not product:
+        return jsonify({"error": "Product not found"}), 404
+    old_product = product.to_dict()
+    
+    data = request.get_json(silent=True)
+    if not data :
+        return jsonify({"error":"request body must be JSON"}), 400
+    
+    if data.get('name') is not None:
+        product.name = data.get('name')
+    if data.get('price') is not None :
+        product.price = data.get('price')
+    if data.get('stock') is not None :
+        product.stock = data.get('stock')
+    if data.get('category_id') is not None :
+        category_id = data.get('category_id')
+        category = Category.query.get(category_id)
+        if category is None :
+            return jsonify ({"error":"category not found"})
+        product.category_id = category_id
+    
+    try :
+        db.session.commit()
+    except Exception as e :
+        db.session.rollback()
+        return jsonify({
+            "error":"cannot update product\n{e}"          
+        }), 500
+    
+    return jsonify ({
+        "status":"product is updated successfully",
+        "info": {
+            "old" : old_product,
+            "new" : product.to_dict()
+        }
+    }), 200
+        
+
 # DELETE /products/id
 @app.route('/products/<int:product_id>', methods=['DELETE'])
 def delete_product(product_id):
