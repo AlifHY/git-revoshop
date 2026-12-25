@@ -167,4 +167,42 @@ def delete_category(category_id):
         "category": category.to_dict()
     }), 200
     
+# ORDER ROUTES ------------------------------------------
+@app.route('/orders', methods=['GET'])
+def get_orders():
+    orders = Order.query.all()
+    if not orders :
+        return jsonify ({"error":"no orders found" }), 404
+    return jsonify([order.to_dict() for order in orders]), 200 
+
+@app.route('/orders/<int:order_id>', methods = ['GET'])
+def get_order(order_id):
+    order = Order.query.get(order_id)
+    if not order :
+        return jsonify({"error":"order not found"}), 404
+    return jsonify([order.to_dict()]), 200
+
+@app.route('/orders', methods = ['POST'])
+def create_order() :
+    data = request.get_json()
+    new_order = Order(
+        user_id = data.get('user_id'), 
+        total = data.get('total'),
+        status = data.get('status')
+    )
+    try:
+        db.session.add(new_order)
+        db.session.commit()
+    except Exception :
+        db.session.rollback()
+        return jsonify({"error":"failed to create order"})
+        
+    return({
+        "message":"Order is added successfully",
+        "order": new_order.to_dict()
+    }), 201
+    
+    
+
+    
 
