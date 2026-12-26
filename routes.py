@@ -75,11 +75,23 @@ def update_user(user_id):
 @app.route('/users/<int:user_id>', methods=['DELETE'])
 def delete_user(user_id):
     # TODO: Fetch user  , delete from session, commit, return confirmation
-    data = User.query.get(user_id)
+    data = db.session.get(User, user_id)
     if not data:
         return jsonify({"error": "User not found"}), 404
-    db.session.delete(data)
-    db.session.commit()
+    try:
+        db.session.delete(data)
+        db.session.commit()
+    # except IntegrityError as ie:
+    #     db.session.rollback()
+    #     print(ie) 
+    #     return jsonify({'status': 'error', 'message': 'user is still referenced, integrity error'}), 409
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({'status': 'error', 'message': 'cannot delete, SQLAlchemyError'}), 500
+    except Exception:
+        db.session.rollback()
+        return jsonify({'status': 'error', 'message': 'cannot delete, Server Error'}), 500
+    
     return jsonify({"message": "User deleted successfully"}), 200
 
 @app.route('/auth/login', methods=['POST'])
