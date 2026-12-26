@@ -175,7 +175,7 @@ def create_product():
     except IntegrityError as ie :
         db.session.rollback()
         print(f"error saving new product to database\n{ie}")
-        return jsonify({"status": "error", "message": "Integrity error"}), 500
+        return jsonify({"status": "error", "message": "Integrity error"}), 409
     except SQLAlchemyError as se:
         db.session.rollback()
         print(f"error saving product to db\n{se}") 
@@ -228,7 +228,7 @@ def update_product(product_id) :
     except IntegrityError as ie:
         db.session.rollback()  
         print(f"error saving product to db\n{ie}")       
-        return jsonify({"status": "error", "message": "Integrity error"}), 500
+        return jsonify({"status": "error", "message": "Integrity error"}), 409
     except SQLAlchemyError as se:
         db.session.rollback()
         print(f"error saving product to db\n{se}") 
@@ -260,7 +260,7 @@ def delete_product(product_id):
     except IntegrityError as ie:
         db.session.rollback()  
         print(f"error delete product from db\n{ie}")       
-        return jsonify({"status": "error", "message": "Integrity error"}), 500
+        return jsonify({"status": "error", "message": "Integrity error"}), 409
     except SQLAlchemyError as se:
         db.session.rollback()
         print(f"error delete product from db\n{se}") 
@@ -306,7 +306,7 @@ def create_category() :
     except IntegrityError as ie:
         db.session.rollback()  
         print(f"error saving category to db\n{ie}")    
-        return jsonify({"status": "error", "message": "Integrity error"}), 500
+        return jsonify({"status": "error", "message": "Integrity error"}), 409
     except SQLAlchemyError as se:
         db.session.rollback()
         print(f"error saving category to db\n{se}") 
@@ -351,7 +351,7 @@ def delete_category(category_id):
     except IntegrityError as ie:
         db.session.rollback()  
         print(f"error delete category from db\n{ie}")
-        return jsonify({"status": "error", "message": "Integrity error"}), 500
+        return jsonify({"status": "error", "message": "Integrity error"}), 409
     except SQLAlchemyError as se:
         db.session.rollback()
         print(f"error delete category from db\n{se}") 
@@ -435,7 +435,7 @@ def get_order(order_id):
 # POST /orders
 @app.route('/orders', methods = ['POST'])
 def create_order() :
-    data = request.get_json()
+    data = request.get_json(silent=True)
     if not data:
         return jsonify({"error":"Data is missing"})
     
@@ -497,7 +497,7 @@ def create_order() :
 # DELETE /orders
 @app.route('/orders/<int:order_id>', methods=['DELETE'])
 def delete_order(order_id):
-    order = Order.query.get(order_id)
+    order = db.session.get(Order, order_id)
     if not order:
         return jsonify({"error": "order not found"}), 404
     
