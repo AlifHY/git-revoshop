@@ -1,5 +1,5 @@
 
-INSERT INTO tb_users (name_user, email_user) VALUES 
+INSERT INTO users (name, email) VALUES 
 	('Andi', 	'andi@gmail.com'),
 	('Susan',	'susan@gmail.com'),
 	('Budi', 	'budi@gmail.com'),
@@ -8,13 +8,13 @@ INSERT INTO tb_users (name_user, email_user) VALUES
 	('Joko',	'Joko@micro.com'),
 	('Bowo', 	'bowo@micro.com');
 
-INSERT INTO tb_category (name_category) VALUES
+INSERT INTO categories (name) VALUES
 	('Computer'),
 	('Mobile'),
 	('Accesories'),
 	('Smarthome');
 
-INSERT INTO tb_product (category_product, name_product, price_product) VALUES
+INSERT INTO products (category_id, name, price) VALUES
 	('1',	'Laptop Asus A1',		'12000999'),
 	('2',	'Samsung Galaxy 17',	'4800945'),
 	('1',	'Laptop Acer X12',		'15999999'),
@@ -24,7 +24,7 @@ INSERT INTO tb_product (category_product, name_product, price_product) VALUES
 	('3',	'Cabel-micro Robot J12','90454'),
 	('4',	'SmartLock SDoor M20',	'220567');
 
-INSERT INTO tb_orders (user_order, total_order, status_order) VALUES
+INSERT INTO orders (user_id, total, status) VALUES
 	('1',	24001998,		'delivering'),
 	('3',	14402835,		'done'),
 	('2',	752220,			'pending'),
@@ -35,7 +35,7 @@ INSERT INTO tb_orders (user_order, total_order, status_order) VALUES
 	('6',	100100,			'cancelled'),
 	('2',	15999999,		'delivering');
 
-INSERT INTO tb_order_items (order_id, product_id, quantity) VALUES
+INSERT INTO order_items (order_id, product_id, quantity) VALUES
 	('1', '1', '2'),
 	('2', '2', '3'),
 	('3', '5', '5'),
