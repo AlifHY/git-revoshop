@@ -327,7 +327,16 @@ def get_category(category_id):
     category = db.session.get(Category, category_id)
     if not category:
         return jsonify({"error": "Category not found"}), 404
-    return jsonify(category.to_dict()), 200
+    return jsonify({
+        "category":category.to_dict(),
+        "products": [
+            {
+                "id": product.id,
+                "name": product.name,
+                "price": product.price
+            } for product in category.products
+        ]
+        }), 200
 
 # DELETE /categories/id
 @app.route('/categories/<int:category_id>', methods=['DELETE'])
