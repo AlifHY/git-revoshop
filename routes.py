@@ -14,6 +14,8 @@ from models import Product, Category, Order, Order_item, User
 def get_users():
     # TODO: Query all users, return as JSON list
     users = db.session.scalars(db.select(User)).all()
+    if not users:
+        return jsonify({"error" : "data users empty"}), 404
     return jsonify([user.to_dict() for user in users]), 200
 
 # POST /users/register
@@ -122,7 +124,7 @@ def login():
 # GET /products
 @app.route('/products', methods=['GET'])
 def get_products():
-    products = Product.query.all()
+    products = db.session.scalars(db.select(Product)).all()
     if not products:
         return jsonify({"error": "No products found"}), 404
     return jsonify([product.to_dict() for product in products]), 200
