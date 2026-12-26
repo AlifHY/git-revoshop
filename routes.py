@@ -85,6 +85,11 @@ def delete_user(user_id):
     data = db.session.get(User, user_id)
     if not data:
         return jsonify({"error": "User not found"}), 404
+    
+    count = Order.query.filter_by(user_id=user_id).count()
+    if count > 0:
+        return jsonify({"error": f"Cannot delete — {count} order(s) are still linked to this user."}), 400
+    
     try:
         db.session.delete(data)
         db.session.commit()
