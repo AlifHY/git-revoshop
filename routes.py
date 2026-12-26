@@ -188,7 +188,7 @@ def create_product():
 # GET /products/id
 @app.route('/products/<int:product_id>', methods=['GET'])
 def get_product(product_id):
-    data = Product.query.get(product_id)
+    data = db.session.get(Product, product_id)
     if not data:
         return jsonify({"error": "Product not found"}), 404
     return jsonify(data.to_dict()), 200
@@ -196,7 +196,7 @@ def get_product(product_id):
 # PUT /products/id
 @app.route('/products/<int:product_id>', methods = ['PUT'])
 def update_product(product_id) :
-    product = Product.query.get(product_id)
+    product = db.session.get(Product, product_id)
     if not product:
         return jsonify({"error": "Product not found"}), 404
     old_product = product.to_dict()
