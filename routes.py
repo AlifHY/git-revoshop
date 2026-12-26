@@ -245,16 +245,29 @@ def update_product(product_id) :
 # DELETE /products/id
 @app.route('/products/<int:product_id>', methods=['DELETE'])
 def delete_product(product_id):
-    product = Product.query.get(product_id)
+    product = db.session.get(Product, product_id)
     if not product:
         return jsonify({"error": "Product not found"}), 404
     
-    db.session.delete(product)
-    db.session.commit()
+    try:
+        db.session.delete(product)
+        db.session.commit()
+    except IntegrityError as ie:
+        db.session.rollback()  
+        print(f"error delete product from db\n{ie}")       
+        return jsonify({"status": "error", "message": "Integrity error"}), 500
+    except SQLAlchemyError as se:
+        db.session.rollback()
+        print(f"error delete product from db\n{se}") 
+        return jsonify({"status": "error", "message": "SQLAlchemyError error"}), 500
+    except Exception as e:
+        db.session.rollback()
+        print(f"Error deleting product: {e}")
+        return jsonify({"status": "error", "message": "Error deleting product"}), 500
     
     return jsonify({
         "message": "Product deleted successfully",
-        "product": product.to_dict()
+        "deleted": product.to_dict()
     }), 200
 
 # CATEGORIES ROUTES ------------------------------------------
