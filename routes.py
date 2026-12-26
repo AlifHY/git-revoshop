@@ -153,7 +153,15 @@ def create_product():
         print(f"error saving new product to database\n{ie}")
         return jsonify({"status": "error", "message": "Integrity error"}), 500
     except SQLAlchemyError as se:
-        return jsonify({
+        db.session.rollback()
+        print(f"error saving product to db\n{se}") 
+        return jsonify({"status": "error", "message": "SQLAlchemyError error"}), 500
+    except Exception as e:
+        db.session.rollback()
+        print(f"error saving product to db\n{e}")
+        return jsonify({"status": "error", "message": "Error creating product"}), 500
+    
+    return jsonify({
         "message": "Product is added successfully",
         "product": new_product.to_dict()
     }), 201
@@ -191,13 +199,20 @@ def update_product(product_id) :
             return jsonify ({"error":"category not found"})
         product.category_id = category_id
     
-    try :
+    try:
         db.session.commit()
-    except Exception as e :
+    except IntegrityError as ie:
+        db.session.rollback()  
+        print(f"error saving product to db\n{ie}")       
+        return jsonify({"status": "error", "message": "Integrity error"}), 500
+    except SQLAlchemyError as se:
         db.session.rollback()
-        return jsonify({
-            "error":"cannot update product\n{e}"          
-        }), 500
+        print(f"error saving product to db\n{se}") 
+        return jsonify({"status": "error", "message": "SQLAlchemyError error"}), 500
+    except Exception as e:
+        db.session.rollback()
+        print(f"Error updating product: {e}")
+        return jsonify({"status": "error", "message": "Error updating product"}), 500
     
     return jsonify ({
         "status":"product is updated successfully",
