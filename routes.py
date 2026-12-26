@@ -282,7 +282,7 @@ def get_categories():
 # POST /categories
 @app.route('/categories', methods=['POST'])
 def create_category() :
-    data = request.get_json()
+    data = request.get_json(silent=True)
     
     name  = data.get('name')
     if name is not None:
@@ -319,7 +319,7 @@ def create_category() :
 # GET /categories/id
 @app.route('/categories/<int:category_id>', methods=['GET'])
 def get_category(category_id):
-    category = Category.query.get(category_id)
+    category = db.session.get(Category, category_id)
     if not category:
         return jsonify({"error": "Category not found"}), 404
     return jsonify(category.to_dict()), 200
@@ -327,12 +327,25 @@ def get_category(category_id):
 # DELETE /categories/id
 @app.route('/categories/<int:category_id>', methods=['DELETE'])
 def delete_category(category_id):
-    category = Category.query.get(category_id)
+    category =  db.session.get(Category, category_id)
     if not category:
         return jsonify({"error": "Category not found"}), 404
     
-    db.session.delete(category)
-    db.session.commit()
+    try:
+        db.session.delete(category)
+        db.session.commit()
+    except IntegrityError as ie:
+        db.session.rollback()  
+        print(f"error delete category from db\n{ie}")
+        return jsonify({"status": "error", "message": "Integrity error"}), 500
+    except SQLAlchemyError as se:
+        db.session.rollback()
+        print(f"error delete category from db\n{se}") 
+        return jsonify({"status": "error", "message": "SQLAlchemyError error"}), 500
+    except Exception as e:
+        db.session.rollback()
+        print(f"error deleting category from db\n{e}")
+        return jsonify({"status": "error", "message": "Error deleting category"}), 500
     
     return jsonify({
         "message": "Category deleted successfully",
