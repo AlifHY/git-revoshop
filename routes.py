@@ -112,12 +112,36 @@ def get_products():
 # POST /products
 @app.route('/products', methods=['POST'])
 def create_product():
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not data:
+        return jsonify({"error":"request body must be JSON"}), 400
+    
+    name = data.get('name')
+    if name is None:
+        return jsonify({"error":"name is required"}), 400
+    if not isinstance(name, str) or not name.strip() :
+        return jsonify({"error":"name cannot be empty"}), 400
+    
+    price = data.get('price')
+    if price is None:
+        return jsonify({"error": "price is required"}), 400
+    if not isinstance(price, (int, float)) or isinstance(price, bool):
+        return jsonify({"error": "price must be a number"}), 400
+    if price < 0 :
+        return jsonify({"error": "price must be 0 or greater"}), 422
+    
+    stock = data.get('stock')
+    if 'stock' in data:
+        if not isinstance(stock, int) or isinstance(stock, bool) :
+            return jsonify({"error": "stock must be an integer"}), 400,
+        if stock < 0 :
+            return jsonify({"error": "stock must be 0 or greater"}), 422
+        
     new_product = Product(
         category_id=data.get('category_id', None),
-        name=data.get('name'),
-        price=data.get('price'),
-        stock=data.get('stock', 0)
+        name = name.strip(),
+        price = price,
+        stock = stock
     )
     db.session.add(new_product)
     db.session.commit()
