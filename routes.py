@@ -408,7 +408,7 @@ def update_category(category_id):
 # GET /orders
 @app.route('/orders', methods=['GET'])
 def get_orders():
-    orders = Order.query.all()
+    orders = db.session.scalars(db.select(Order)).all()
     if not orders :
         return jsonify ({"error":"no orders found" }), 404
     return jsonify([order.to_dict() for order in orders]), 200 
