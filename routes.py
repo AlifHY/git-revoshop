@@ -436,17 +436,58 @@ def get_order(order_id):
 @app.route('/orders', methods = ['POST'])
 def create_order() :
     data = request.get_json()
+    if not data:
+        return jsonify({"error":"Data is missing"})
+    
+    required = ['user_id', 'total', 'status']
+    missing = [f for f in required if data.get(f) in (None, '')]
+    if missing:
+        return f"Missing required fields {missing}", 400
+    
+    status = data.get('status')
+    if status is not None:
+        if not isinstance(status, str) or not status.strip():
+            return "status cannot be empty", 400
+        if len(status.strip()) > 20:
+            return "name cannot exceed 20 characters", 422
+    
+    total = data.get('total')
+    if total is not None:
+        if not isinstance(total, (int, float)) or isinstance(total, bool):
+            return "total must be a number", 400
+        if total < 0:
+            return "total must be 0 or greater", 422
+    
+    user_id = data.get('user_id')
+    if user_id is not None:
+        if not isinstance(user_id, (int)):
+            return "user_id must be an integer", 400
+        if user_id < 1:
+            return "user_id must be 1 or greater", 422
+        
     new_order = Order(
-        user_id = data.get('user_id'), 
-        total = data.get('total'),
-        status = data.get('status')
+        user_id = user_id, 
+        total = total,
+        status = status
     )
     try:
         db.session.add(new_order)
         db.session.commit()
-    except Exception :
+    except IntegrityError as ie:
+        db.session.rollback()  
+        print(f"error saving order to db\n{ie}")
+        # if (ie.orig, UniqueViolation):
+        #     return jsonify({"status": "error", "message": "Duplicate entry"}), 500
+        # else:    
+        return jsonify({"status": "error", "message": "Integrity error"}), 409
+    except SQLAlchemyError as se:
         db.session.rollback()
-        return jsonify({"error":"failed to create order"})
+        print(f"error saving order to db\n{se}") 
+        return jsonify({"status": "error", "message": "SQLAlchemyError error"}), 500
+    except Exception as e:
+        db.session.rollback()
+        print(f"error saving order to db\n{e}")
+        return jsonify({"status": "error", "message": "Error creating order"}), 500
         
     return({
         "message":"Order is added successfully",
@@ -460,8 +501,22 @@ def delete_order(order_id):
     if not order:
         return jsonify({"error": "order not found"}), 404
     
-    db.session.delete(order)
-    db.session.commit()
+    try:
+        db.session.delete(order)
+        db.session.commit()
+    except IntegrityError as ie:
+        db.session.rollback()  
+        print(f"error delete order from db\n{ie}")
+        return jsonify({"status": "error", "message": "Integrity error"}), 409
+    except SQLAlchemyError as se:
+        db.session.rollback()
+        print(f"error delete order from db\n{se}") 
+        return jsonify({"status": "error", "message": "SQLAlchemyError error"}), 500
+    except Exception as e:
+        db.session.rollback()
+        print(f"error deleting order from db\n{e}")
+        return jsonify({"status": "error", "message": "Error deleting order"}), 500
+    
     
     return jsonify({
         "message": "order deleted successfully",
