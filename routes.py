@@ -13,7 +13,7 @@ from models import Product, Category, Order, Order_item, User
 @app.route('/users', methods=['GET'])
 def get_users():
     # TODO: Query all users, return as JSON list
-    users = User.query.all()
+    users = db.session.scalars(db.select(User)).all()
     return jsonify([user.to_dict() for user in users]), 200
 
 # POST /users/register
