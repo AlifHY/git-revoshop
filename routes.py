@@ -283,11 +283,34 @@ def get_categories():
 @app.route('/categories', methods=['POST'])
 def create_category() :
     data = request.get_json()
+    
+    name  = data.get('name')
+    if name is not None:
+        if not isinstance(name, str) or not name.strip():
+            return "name cannot be empty", 400
+        if len(name.strip()) > 100:
+            return "name cannot exceed 100 characters", 422
+        
     new_category = Category(
-        name=data.get('name')   
+        name=name 
     )
-    db.session.add(new_category)
-    db.session.commit()
+    
+    try:
+        db.session.add(new_category)
+        db.session.commit()
+    except IntegrityError as ie:
+        db.session.rollback()  
+        print(f"error saving category to db\n{ie}")    
+        return jsonify({"status": "error", "message": "Integrity error"}), 500
+    except SQLAlchemyError as se:
+        db.session.rollback()
+        print(f"error saving category to db\n{se}") 
+        return jsonify({"status": "error", "message": "SQLAlchemyError error"}), 500
+    except Exception as e:
+        db.session.rollback()
+        print(f"error saving category to db\n{e}")
+        return jsonify({"status": "error", "message": "Error creating category"}), 500
+    
     return jsonify({
         "message": "Category created successfully",
         "category": new_category.to_dict()
