@@ -416,11 +416,22 @@ def get_orders():
 # GET /orders/id
 @app.route('/orders/<int:order_id>', methods = ['GET'])
 def get_order(order_id):
-    order = Order.query.get(order_id)
+    order = db.session.get(Order, order_id)
     if not order :
         return jsonify({"error":"order not found"}), 404
-    return jsonify([order.to_dict()]), 200
-
+    #return jsonify([order.to_dict()]), 200
+    return jsonify({
+        "created_at": order.created_at.isoformat() if order.created_at else None,
+        "id": order.id,
+        "status": order.status,
+        "total": order.total,
+        "user": {
+            "id": order.user.id,
+            "username": order.user.username,
+            "email": order.user.email,
+        } if order.user else None,
+    }), 200
+    
 # POST /orders
 @app.route('/orders', methods = ['POST'])
 def create_order() :
