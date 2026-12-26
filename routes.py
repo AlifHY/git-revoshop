@@ -274,7 +274,7 @@ def delete_product(product_id):
 # GET /categories
 @app.route('/categories', methods=['GET'])
 def get_categories():
-    categories = Category.query.all()
+    categories = db.session.scalars(db.select(Category)).all()
     if not categories:
         return jsonify({"error": "No categories found"}), 404
     return jsonify([category.to_dict() for category in categories]), 200
