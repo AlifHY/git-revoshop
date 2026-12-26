@@ -61,14 +61,19 @@ def get_user(user_id):
 # PUT /users/id
 @app.route('/users/<int:user_id>', methods=['PUT'])
 def update_user(user_id):
-    data = request.get_json()
+    data = request.get_json(silent=True)
     # TODO: Fetch user, update fields from data, commit, return updated user
-    data = User.query.get(user_id)
+    data = db.session.get(User, user_id)
     if not data:
         return jsonify({"error": "User not found"}), 404
     data.username = data.get('username', data.username)
-    data.email = data.get('email', data.email)  
-    db.session.commit()
+    data.email = data.get('email', data.email)
+    try :  
+        db.session.commit()
+    except Exception as e :
+        db.session.rollback()
+        print(f"Error : {e}")
+        return jsonify({'status': 'error', 'message': 'cannot update, Server Error'}), 500
     return jsonify(data.to_dict()), 200
 
 # DELETE /users/id
