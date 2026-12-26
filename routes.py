@@ -19,7 +19,7 @@ def get_users():
 # POST /users/register
 @app.route('/users/register', methods=['POST'])
 def register_user():
-    data = request.get_json()
+    data = request.get_json(silent=True)
     
     # Validate required fields
     required_fields = ['username', 'email', 'password']
@@ -33,9 +33,9 @@ def register_user():
         email=data.get('email'),
         password_hash=generate_password_hash(data['password'])
     )
-    db.session.add(new_user)
     
     try:
+        db.session.add(new_user)
         db.session.commit()
     except IntegrityError:
         db.session.rollback()
@@ -53,7 +53,7 @@ def register_user():
 @app.route('/users/<int:user_id>', methods=['GET'])
 def get_user(user_id):
     # TODO: Fetch user by ID; return 404 if not found
-    data = User.query.get(user_id)
+    data = db.session.get(User, user_id)
     if not data:
         return jsonify({"error": "User not found"}), 404
     return jsonify(data.to_dict()), 200
