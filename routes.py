@@ -352,6 +352,44 @@ def delete_category(category_id):
         "category": category.to_dict()
     }), 200
     
+@app.route('/categories/<int:category_id>', methods=['PUT'])
+def update_category(category_id):
+    category = db.session.get(Category, category_id)
+    if not category :
+        return jsonify ({"error":"category not found"}), 404
+    old_category = category.to_dict()   
+    
+    data = request.get_json(silent=True)
+    if not data:
+        return jsonify ({"error":"Data is missing"}), 400
+    
+    if 'name' in data:
+        name = data['name']
+        if not isinstance(name, str) or not name.strip():
+            return jsonify({"error": "name cannot be empty"}), 400
+        category.name = name.strip()
+        
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        return jsonify({"error": "Category name already exists"}), 409
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({"error": "Database error"}), 500
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Server error"}), 500
+
+    return jsonify({
+        "message": "Category update successfully",
+        "info": {
+            "Old": old_category,
+            "New": category.to_dict()
+        },
+    }), 200
+
+            
 # ORDER ROUTES ------------------------------------------
 # GET /orders
 @app.route('/orders', methods=['GET'])
