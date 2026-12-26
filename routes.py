@@ -3,6 +3,7 @@ from dataclasses import field
 
 from flask import jsonify, request
 from psycopg2 import IntegrityError
+from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.security import check_password_hash, generate_password_hash
 from app import app, db
 from models import Product, Category, Order, Order_item, User
@@ -143,9 +144,16 @@ def create_product():
         price = price,
         stock = stock
     )
-    db.session.add(new_product)
-    db.session.commit()
-    return jsonify({
+    
+    try:
+        db.session.add(new_product)
+        db.session.commit()
+    except IntegrityError as ie :
+        db.session.rollback()
+        print(f"error saving new product to database\n{ie}")
+        return jsonify({"status": "error", "message": "Integrity error"}), 500
+    except SQLAlchemyError as se:
+        return jsonify({
         "message": "Product is added successfully",
         "product": new_product.to_dict()
     }), 201
