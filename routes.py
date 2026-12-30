@@ -252,6 +252,7 @@ def delete_product(product_id):
     product = db.session.get(Product, product_id)
     if not product:
         return jsonify({"error": "Product not found"}), 404
+    deleted_product = product.to_dict()
     
     try:
         db.session.delete(product)
@@ -271,7 +272,7 @@ def delete_product(product_id):
     
     return jsonify({
         "message": "Product deleted successfully",
-        "deleted": product.to_dict()
+        "deleted": deleted_product
     }), 200
 
 # CATEGORIES ROUTES ------------------------------------------
