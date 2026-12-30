@@ -2,8 +2,7 @@
 from dataclasses import field
 
 from flask import jsonify, request
-from psycopg2 import IntegrityError
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 from app import app, db
 from models import Product, Category, Order, Order_item, User
